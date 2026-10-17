@@ -112,7 +112,7 @@ namespace HRMS.Controllers
                 Email = employeeDto.Email,
                 IsActive = employeeDto.IsActive,
                 PhoneNumber = employeeDto.PhoneNumber,
-                //Salary = employeeDto.Salary,
+                Salary = employeeDto.Salary,
             };
 
             employees.Add(employee);
@@ -149,7 +149,7 @@ namespace HRMS.Controllers
                 employee.EndDate = employeeDto.EndDate;
                 employee.Email = employeeDto.Email;
                 employee.IsActive = employeeDto.IsActive;
-               // employee.Salary = employeeDto.Salary;
+                employee.Salary = employeeDto.Salary;
                 employee.PhoneNumber = employeeDto.PhoneNumber;
 
             
