@@ -1,0 +1,6 @@
+@HRMS_HostAddress = https://localhost:7100
+
+Get {{HRMS_HostAddress}}/api/Employees/GetById?id=100
+Accept: application/json
+
+###
