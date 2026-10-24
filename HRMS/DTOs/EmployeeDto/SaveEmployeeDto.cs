@@ -32,10 +32,14 @@ namespace HRMS.DTOs.EmployeeDto
         [Required]
         public DateTime? StartDate { get; set; }
 
-        public DateTime EndDate { get; set; }
+        public DateTime? EndDate { get; set; }
         
         [Range(0 , 9999)]
         public decimal? Salary { get; set; }
+
+
+        public long? DepartmentId { get; set; }
+        public long? ManagerId { get; set; }
         
     }
 }

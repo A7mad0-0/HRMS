@@ -1,7 +1,9 @@
-﻿using HRMS.DTOs.EmployeeDto;
+﻿using HRMS.DbContexts;
+using HRMS.DTOs.EmployeeDto;
 using HRMS.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 
 namespace HRMS.Controllers
 {
@@ -16,12 +18,15 @@ namespace HRMS.Controllers
         // U : Update
         // D : Delete
 
+        // dependency injection -> ready to use objects
+        private readonly HRMSContext _dbContext; // = new HRMSContext();
 
-        public EmployeesController()
+        public EmployeesController(HRMSContext dbContext)
         {
-            Console.WriteLine();
+            _dbContext = dbContext;
         }
 
+        /*
         // Mock Data -- Not in the DataBase
         public static List<Employee> employees = new List<Employee>
         {
@@ -42,12 +47,16 @@ namespace HRMS.Controllers
                 IsActive = true, StartDate = new DateTime(2026, 1, 1), Salary = 800}
 
         };
+        */
 
         [HttpGet] // No Way Have [FromBody]
 
-        public IActionResult GetByCriteria([FromQuery]SearchEmployeeDto searchEmployeeDto) // (?) i will filtter by position if you want
+        public IActionResult GetByCriteria([FromQuery] SearchEmployeeDto searchEmployeeDto) // (?) i will filtter by position if you want
         {
-            var data = from emp in employees
+
+            var data = from emp in _dbContext.Employees
+                       from dep in _dbContext.Departments.Where(x => x.Id == emp.DepartmentId).DefaultIfEmpty() // inner join + DefaultIfEmpty() -> left join
+                       from man in _dbContext.Employees.Where(x => x.Id == emp.ManagerId).DefaultIfEmpty()
                        where (searchEmployeeDto.Poistion == null || emp.Position.ToUpper().Contains(searchEmployeeDto.Poistion.ToUpper())) &&
                              (searchEmployeeDto.Name == null || emp.FirstName.ToUpper().Contains(searchEmployeeDto.Name.ToUpper())) &&
                              (searchEmployeeDto.IsActive == null || emp.IsActive == searchEmployeeDto.IsActive)
@@ -61,6 +70,10 @@ namespace HRMS.Controllers
                            StartDate = emp.StartDate,
                            EndDate = emp.EndDate,
                            Salary = emp.Salary,
+                           DepartmentId = emp.DepartmentId,
+                           DepartmentName = dep.Name,
+                           ManagerId = man.Id,
+                           ManagerName = emp.FirstName + " " + emp.LastName
                        };
 
             return Ok(data);
@@ -72,7 +85,7 @@ namespace HRMS.Controllers
 
         public IActionResult GetById(long id)
         {
-            var data = employees.Select(x => new EmployeeDto
+            var data = _dbContext.Employees.Select(x => new EmployeeDto
             {
                 Id = x.Id,
                 FullName = x.FirstName + " " + x.LastName,
@@ -81,6 +94,10 @@ namespace HRMS.Controllers
                 StartDate = x.StartDate,
                 EndDate = x.EndDate,
                 Salary = x.Salary,
+                DepartmentId = x.DepartmentId,
+                DepartmentName = "",
+                ManagerId = x.ManagerId,
+                ManagerName = ""
             }).FirstOrDefault(x => x.Id == id);
 
             if (data == null)
@@ -91,18 +108,20 @@ namespace HRMS.Controllers
             return Ok(data);
         }
 
-        [HttpPost]
+        [HttpPost] // To Add
 
-        public IActionResult Create([FromQuery]long employeeId , [FromBody]SaveEmployeeDto employeeDto)
+        public IActionResult Create([FromQuery] long employeeId, [FromBody] SaveEmployeeDto employeeDto)
         {
-
             if (employeeDto.EndDate != null && employeeDto.EndDate < employeeDto.StartDate)
             {
                 return BadRequest(new Exception("End Date cannot be earlier than Start Date"));
             }
+            
             var employee = new Employee
             {
-                Id = (employees.LastOrDefault()?.Id ?? 0) + 1, // To avoid the Object Refrence 
+                // the Id no need here because you connected to the DB ( deualte 0)
+                //Id = (employees.LastOrDefault()?.Id ?? 0) + 1, // To avoid the Object Refrence Error 
+                Id = 0,
                 FirstName = employeeDto.FirstName,
                 LastName = employeeDto.LastName,
                 Position = employeeDto.Position,
@@ -113,23 +132,26 @@ namespace HRMS.Controllers
                 IsActive = employeeDto.IsActive,
                 PhoneNumber = employeeDto.PhoneNumber,
                 Salary = employeeDto.Salary,
+                DepartmentId = employeeDto.DepartmentId,
+                ManagerId = employeeDto.ManagerId
             };
 
-            employees.Add(employee);
+            _dbContext.Employees.Add(employee);
+            _dbContext.SaveChanges(); // just do it 
             return Ok(employee.Id);
         }
 
 
         [HttpPut("{id:long}")] // To Update
         // [HttpPatch] // Same meaning ( Put on one proprity )
-        public IActionResult Update(long id ,SaveEmployeeDto employeeDto)
+        public IActionResult Update(long id, SaveEmployeeDto employeeDto)
         {
 
-            if(id != employeeDto.Id)
+            if (id != employeeDto.Id)
             {
                 return BadRequest(new Exception("Id Mismatch"));
             }
-            var employee = employees.FirstOrDefault(f => f.Id == employeeDto.Id);
+            var employee = _dbContext.Employees.FirstOrDefault(f => f.Id == employeeDto.Id);
 
             if (employee == null)
             {
@@ -140,35 +162,36 @@ namespace HRMS.Controllers
             {
                 return BadRequest(new Exception("End Date cannot be earlier than Start Date"));
             }
-           
-                employee.FirstName = employeeDto.FirstName;
-                employee.LastName = employeeDto.LastName;
-                employee.Position = employeeDto.Position;
-                employee.BirthDate = employeeDto.BirthDate.Value;
-                employee.StartDate = employeeDto.StartDate.Value;
-                employee.EndDate = employeeDto.EndDate;
-                employee.Email = employeeDto.Email;
-                employee.IsActive = employeeDto.IsActive;
-                employee.Salary = employeeDto.Salary;
-                employee.PhoneNumber = employeeDto.PhoneNumber;
 
-            
+            employee.FirstName = employeeDto.FirstName;
+            employee.LastName = employeeDto.LastName;
+            employee.Position = employeeDto.Position;
+            employee.BirthDate = employeeDto.BirthDate.Value;
+            employee.StartDate = employeeDto.StartDate.Value;
+            employee.EndDate = employeeDto.EndDate;
+            employee.Email = employeeDto.Email;
+            employee.IsActive = employeeDto.IsActive;
+            employee.Salary = employeeDto.Salary;
+            employee.PhoneNumber = employeeDto.PhoneNumber;
+            employee.DepartmentId = employeeDto.DepartmentId;
+            employee.ManagerId = employeeDto.ManagerId;
 
+            _dbContext.SaveChanges();
             return Ok(employee.Id);
         }
 
         [HttpDelete("{id:long}")]
         public IActionResult Delete(long id)
         {
-            var employee = employees.FirstOrDefault(f => f.Id == id);
+            var employee = _dbContext.Employees.FirstOrDefault(f => f.Id == id);
 
-            if(employee == null)
+            if (employee == null)
             {
                 return NotFound(new Exception("Employee Dose Not Exist"));
             }
 
-            employees.Remove(employee);
-
+            _dbContext.Employees.Remove(employee);
+            _dbContext.SaveChanges();
             return Ok();
         }
 
@@ -212,4 +235,7 @@ namespace HRMS.Controllers
     // Can only have one Request Body 
 
     // Get endpoints cannot have body
+
+
+    // There is a differance between Route Parameter and Queray Parameter in the URL
 }

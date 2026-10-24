@@ -1,6 +1,6 @@
 ﻿namespace HRMS.Models
 {
-    public class Employee // Class Model
+    public class Employee // Class Model == table design in DB
     {
         public long Id { get; set; } // Required
         public string FirstName { get; set; }
@@ -16,5 +16,8 @@
         public DateTime? EndDate { get; set; }
 
         public decimal? Salary { get; set; }
+
+        public long? DepartmentId { get; set; }
+        public long? ManagerId { get; set; }
     }
 }
