@@ -1,4 +1,6 @@
-﻿namespace HRMS.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace HRMS.Models
 {
     public class Employee // Class Model == table design in DB
     {
@@ -17,7 +19,12 @@
 
         public decimal? Salary { get; set; }
 
+        [ForeignKey("Department")] // point at Navigations
         public long? DepartmentId { get; set; }
+        public Department? Department   { get; set; } // Navigation Property 
+
+        [ForeignKey("Manager")]
         public long? ManagerId { get; set; }
+        public Employee? Manager { get; set; }
     }
 }

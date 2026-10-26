@@ -49,12 +49,15 @@ namespace HRMS.Controllers
         };
         */
 
+
+        // IQueryable -> The LNQ will be handled by the Entity Framework and put inside the database.
+        // database first vs code first approach
         [HttpGet] // No Way Have [FromBody]
 
         public IActionResult GetByCriteria([FromQuery] SearchEmployeeDto searchEmployeeDto) // (?) i will filtter by position if you want
         {
 
-            var data = from emp in _dbContext.Employees
+            var data = from emp in _dbContext.Employees//.ToList() // don't do that 
                        from dep in _dbContext.Departments.Where(x => x.Id == emp.DepartmentId).DefaultIfEmpty() // inner join + DefaultIfEmpty() -> left join
                        from man in _dbContext.Employees.Where(x => x.Id == emp.ManagerId).DefaultIfEmpty()
                        where (searchEmployeeDto.Poistion == null || emp.Position.ToUpper().Contains(searchEmployeeDto.Poistion.ToUpper())) &&

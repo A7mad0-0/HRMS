@@ -16,7 +16,7 @@ namespace HRMS.Controllers
               new Department()  { Id = 3, Name = "Network" , Description = "Network Developers" , FloorNumber = 0 , Age =  new DateTime(2003,1,25)},
         };
 
-
+        // IEnumerable -> the data inside the .NET
         [HttpGet]
         public IActionResult GetByCriteria([FromQuery] SearchDepartmentDto SearchDepartmentDto)
         {
