@@ -18,7 +18,8 @@ namespace HRMS.DTOs.EmployeeDto
 
         [Required]
         [StringLength(100, MinimumLength = 5)]
-        public string Position { get; set; }
+        //public string Position { get; set; }
+        public long? PositionId { get; set; }
 
         [Required]//Data Annotations (Required) To Avoid Null
         public DateTime? BirthDate { get; set; } // we but ? to make the default value = null 

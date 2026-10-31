@@ -9,11 +9,12 @@ namespace HRMS.DTOs.DepartmentDto
         [Required]
         public string? Name { get; set; }
 
-        public string Description { get; set; }
+        [Required]
+        public string? Description { get; set; }
 
         [Required]
         [Range(0, 10)]
         public int? FloorNumber { get; set; }
-        public DateTime Age { get; set; }
+       
     }
 }

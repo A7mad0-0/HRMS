@@ -30,18 +30,16 @@ namespace HRMS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<DateTime>("Age")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("FloorNumber")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
@@ -63,21 +61,24 @@ namespace HRMS.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("Email")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<long?>("ManagerId")
                         .HasColumnType("bigint");
@@ -86,9 +87,8 @@ namespace HRMS.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Position")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<long?>("PositionId")
+                        .HasColumnType("bigint");
 
                     b.Property<decimal?>("Salary")
                         .HasColumnType("decimal(18,2)");
@@ -102,7 +102,91 @@ namespace HRMS.Migrations
 
                     b.HasIndex("ManagerId");
 
+                    b.HasIndex("PositionId");
+
                     b.ToTable("Employees");
+                });
+
+            modelBuilder.Entity("HRMS.Models.Lookup", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("MajorCode")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinorCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Lookups");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            MajorCode = 0,
+                            MinorCode = 0,
+                            Name = "Employee Positions"
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            MajorCode = 0,
+                            MinorCode = 1,
+                            Name = "HR"
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            MajorCode = 0,
+                            MinorCode = 2,
+                            Name = "Manager"
+                        },
+                        new
+                        {
+                            Id = 4L,
+                            MajorCode = 0,
+                            MinorCode = 3,
+                            Name = "Developer"
+                        },
+                        new
+                        {
+                            Id = 5L,
+                            MajorCode = 1,
+                            MinorCode = 0,
+                            Name = "Department Types"
+                        },
+                        new
+                        {
+                            Id = 6L,
+                            MajorCode = 1,
+                            MinorCode = 1,
+                            Name = "Finance"
+                        },
+                        new
+                        {
+                            Id = 7L,
+                            MajorCode = 1,
+                            MinorCode = 2,
+                            Name = "Adminstrative"
+                        },
+                        new
+                        {
+                            Id = 8L,
+                            MajorCode = 1,
+                            MinorCode = 3,
+                            Name = "Techincal"
+                        });
                 });
 
             modelBuilder.Entity("HRMS.Models.Employee", b =>
@@ -115,7 +199,13 @@ namespace HRMS.Migrations
                         .WithMany()
                         .HasForeignKey("ManagerId");
 
+                    b.HasOne("HRMS.Models.Lookup", "Lookups")
+                        .WithMany()
+                        .HasForeignKey("PositionId");
+
                     b.Navigation("Department");
+
+                    b.Navigation("Lookups");
 
                     b.Navigation("Manager");
                 });

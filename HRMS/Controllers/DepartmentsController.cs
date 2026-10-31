@@ -1,4 +1,5 @@
-﻿using HRMS.DTOs.DepartmentDto;
+﻿using HRMS.DbContexts;
+using HRMS.DTOs.DepartmentDto;
 using HRMS.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,18 +10,27 @@ namespace HRMS.Controllers
     [ApiController]
     public class DepartmentsController : ControllerBase
     {
+
+        private readonly HRMSContext _dbContext; //= new HRMSContext();
+
+        public DepartmentsController(HRMSContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+        /*
         public static List<Department> Departments = new List<Department>
         {
-            new Department()  { Id = 1, Name = "FrontEnd" , Description = "User interface" , FloorNumber = 2 , Age =  new DateTime(2000,1,25)},
-             new Department()  { Id = 2, Name = "BackEnd" , Description = "Developer Stuf" , FloorNumber = 1 , Age =  new DateTime(2004,1,25)},
-              new Department()  { Id = 3, Name = "Network" , Description = "Network Developers" , FloorNumber = 0 , Age =  new DateTime(2003,1,25)},
+            new Department()  { Id = 1, Name = "FrontEnd" , Description = "User interface" , FloorNumber = 2 },
+             new Department()  { Id = 2, Name = "BackEnd" , Description = "Developer Stuf" , FloorNumber = 1 },
+              new Department()  { Id = 3, Name = "Network" , Description = "Network Developers" , FloorNumber = 0 },
         };
+        */
 
         // IEnumerable -> the data inside the .NET
         [HttpGet]
         public IActionResult GetByCriteria([FromQuery] SearchDepartmentDto SearchDepartmentDto)
         {
-            var info = from dep in Departments
+            var info = from dep in _dbContext.Departments
                        where (SearchDepartmentDto.Name == null || dep.Name.ToUpper().Contains(SearchDepartmentDto.Name.ToUpper())) &&
                              (SearchDepartmentDto.FloorNumber == null || dep.FloorNumber == SearchDepartmentDto.FloorNumber)
                        orderby dep.Id ascending
@@ -40,7 +50,7 @@ namespace HRMS.Controllers
 
         public IActionResult GetById(long id)
         {
-            var info = Departments.Select(x => new DepartmentDto
+            var info = _dbContext.Departments.Select(x => new DepartmentDto
             {
                 Id = x.Id,
                 Name = x.Name,
@@ -63,13 +73,14 @@ namespace HRMS.Controllers
         {
             var newDep = new Department
             {
-                Id = (Departments.LastOrDefault()?.Id ?? 0) + 1,
+                Id = 0, //(Departments.LastOrDefault()?.Id ?? 0) + 1,
                 Name = SaveDepartment.Name,
                 Description = SaveDepartment.Description,
                 FloorNumber = SaveDepartment.FloorNumber.Value,
-                Age = SaveDepartment.Age,
+                
             };
-            Departments.Add(newDep);
+            _dbContext.Departments.Add(newDep);
+            _dbContext.SaveChanges();
             return Ok(newDep.Id);
         }
 
@@ -82,7 +93,7 @@ namespace HRMS.Controllers
                 return BadRequest(new Exception("Missmatch"));
             }
 
-            var reDep = Departments.FirstOrDefault(x => x.Id == saveDepartment.Id);
+            var reDep = _dbContext.Departments.FirstOrDefault(x => x.Id == saveDepartment.Id);
 
             if(reDep == null)
             {
@@ -92,9 +103,9 @@ namespace HRMS.Controllers
             reDep.Name = saveDepartment.Name;
             reDep.Description = saveDepartment.Description;
             reDep.FloorNumber = saveDepartment.FloorNumber.Value;
-            reDep.Age = saveDepartment.Age;
 
 
+            _dbContext.SaveChanges();
             return Ok(reDep.Id);
         }
 
@@ -103,13 +114,14 @@ namespace HRMS.Controllers
 
         public IActionResult Delete(long id)
         {
-            var deleteDep = Departments.FirstOrDefault(w => w.Id == id);
+            var deleteDep = _dbContext.Departments.FirstOrDefault(w => w.Id == id);
 
             if(deleteDep == null)
             {
                 return NotFound(new Exception("Not Found to Delete"));
             }
-            Departments.Remove(deleteDep);
+            _dbContext.Departments.Remove(deleteDep);
+            _dbContext.SaveChanges();
             return Ok(deleteDep.Id);
         }
     }

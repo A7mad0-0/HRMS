@@ -3,6 +3,7 @@ using HRMS.DTOs.EmployeeDto;
 using HRMS.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 
 namespace HRMS.Controllers
@@ -19,8 +20,11 @@ namespace HRMS.Controllers
         // D : Delete
 
         // dependency injection -> ready to use objects
+        // use (readonly) rather than (const)
         private readonly HRMSContext _dbContext; // = new HRMSContext();
 
+        // we get the ready object from the constructor and but it in our _dbContext 
+        // by using the ( Container ) you add it in Program.cs file
         public EmployeesController(HRMSContext dbContext)
         {
             _dbContext = dbContext;
@@ -56,30 +60,39 @@ namespace HRMS.Controllers
 
         public IActionResult GetByCriteria([FromQuery] SearchEmployeeDto searchEmployeeDto) // (?) i will filtter by position if you want
         {
+            try
+            {
+                var data = from emp in _dbContext.Employees//.ToList() // don't do that 
+                           from dep in _dbContext.Departments.Where(x => x.Id == emp.DepartmentId).DefaultIfEmpty() // inner join + DefaultIfEmpty() -> left join
+                           from man in _dbContext.Employees.Where(x => x.Id == emp.ManagerId).DefaultIfEmpty()
+                           from lookup in _dbContext.Lookups.Where(x => x.Id == emp.PositionId).DefaultIfEmpty()
+                           where (searchEmployeeDto.PoistionId == null || emp.PositionId == searchEmployeeDto.PoistionId) &&
+                                 (searchEmployeeDto.Name == null || emp.FirstName.ToUpper().Contains(searchEmployeeDto.Name.ToUpper())) &&
+                                 (searchEmployeeDto.IsActive == null || emp.IsActive == searchEmployeeDto.IsActive)
+                           orderby emp.Id descending
+                           select new EmployeeDto
+                           {
+                               Id = emp.Id,
+                               FullName = emp.FirstName + " " + emp.LastName,
+                               PositionId = emp.PositionId,
+                               PositionName = lookup.Name,
+                               BirthDate = emp.BirthDate,
+                               StartDate = emp.StartDate,
+                               EndDate = emp.EndDate,
+                               Salary = emp.Salary,
+                               DepartmentId = emp.DepartmentId,
+                               DepartmentName = dep.Name,
+                               ManagerId = man.Id,
+                               ManagerName = emp.FirstName + " " + emp.LastName
+                           };
 
-            var data = from emp in _dbContext.Employees//.ToList() // don't do that 
-                       from dep in _dbContext.Departments.Where(x => x.Id == emp.DepartmentId).DefaultIfEmpty() // inner join + DefaultIfEmpty() -> left join
-                       from man in _dbContext.Employees.Where(x => x.Id == emp.ManagerId).DefaultIfEmpty()
-                       where (searchEmployeeDto.Poistion == null || emp.Position.ToUpper().Contains(searchEmployeeDto.Poistion.ToUpper())) &&
-                             (searchEmployeeDto.Name == null || emp.FirstName.ToUpper().Contains(searchEmployeeDto.Name.ToUpper())) &&
-                             (searchEmployeeDto.IsActive == null || emp.IsActive == searchEmployeeDto.IsActive)
-                       orderby emp.Id descending
-                       select new EmployeeDto
-                       {
-                           Id = emp.Id,
-                           FullName = emp.FirstName + " " + emp.LastName,
-                           Position = emp.Position,
-                           BirthDate = emp.BirthDate,
-                           StartDate = emp.StartDate,
-                           EndDate = emp.EndDate,
-                           Salary = emp.Salary,
-                           DepartmentId = emp.DepartmentId,
-                           DepartmentName = dep.Name,
-                           ManagerId = man.Id,
-                           ManagerName = emp.FirstName + " " + emp.LastName
-                       };
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new Exception("An unexpected error occurred"));
+            }
 
-            return Ok(data);
         }
 
 
@@ -88,60 +101,85 @@ namespace HRMS.Controllers
 
         public IActionResult GetById(long id)
         {
-            var data = _dbContext.Employees.Select(x => new EmployeeDto
+            try
             {
-                Id = x.Id,
-                FullName = x.FirstName + " " + x.LastName,
-                Position = x.Position,
-                BirthDate = x.BirthDate,
-                StartDate = x.StartDate,
-                EndDate = x.EndDate,
-                Salary = x.Salary,
-                DepartmentId = x.DepartmentId,
-                DepartmentName = "",
-                ManagerId = x.ManagerId,
-                ManagerName = ""
-            }).FirstOrDefault(x => x.Id == id);
+                // you can use include here
+                var data = _dbContext.Employees.Select(x => new EmployeeDto
+                {
+                    Id = x.Id,
+                    FullName = x.FirstName + " " + x.LastName,
+                    PositionId = x.PositionId,
+                    PositionName = x.Lookups.Name, // Navigation 
+                    BirthDate = x.BirthDate,
+                    StartDate = x.StartDate,
+                    EndDate = x.EndDate,
+                    Salary = x.Salary,
+                    DepartmentId = x.DepartmentId,
+                    DepartmentName = x.Department.Name, // same as include ( but diract not all of them)
+                    ManagerId = x.ManagerId,
+                    ManagerName = x.Manager.FirstName + " " + x.Manager.LastName
+                }).FirstOrDefault(x => x.Id == id);
 
-            if (data == null)
+                //                              take alse the navigation 
+                //var data = _dbContext.Employees.Include(x => x.Department).Include(x => x.Manager).FirstOrDefault(e => e.Id == id);
+                if (data == null)
+                {
+                    return NotFound(new Exception("Employee Not Found!"));
+                }
+
+                return Ok(data);
+            }
+            catch (Exception ex)
             {
-                return NotFound(new Exception("Employee Not Found!"));
+                return StatusCode(500, new Exception("An unexpected error occurred"));
             }
 
-            return Ok(data);
         }
+
+        // Eager Loading => Include(x => x.Department)
+        // Projection => Select 
+        // Layze Loding 
 
         [HttpPost] // To Add
 
         public IActionResult Create([FromQuery] long employeeId, [FromBody] SaveEmployeeDto employeeDto)
         {
-            if (employeeDto.EndDate != null && employeeDto.EndDate < employeeDto.StartDate)
-            {
-                return BadRequest(new Exception("End Date cannot be earlier than Start Date"));
-            }
-            
-            var employee = new Employee
-            {
-                // the Id no need here because you connected to the DB ( deualte 0)
-                //Id = (employees.LastOrDefault()?.Id ?? 0) + 1, // To avoid the Object Refrence Error 
-                Id = 0,
-                FirstName = employeeDto.FirstName,
-                LastName = employeeDto.LastName,
-                Position = employeeDto.Position,
-                BirthDate = employeeDto.BirthDate.Value,
-                StartDate = employeeDto.StartDate.Value,
-                EndDate = employeeDto.EndDate,
-                Email = employeeDto.Email,
-                IsActive = employeeDto.IsActive,
-                PhoneNumber = employeeDto.PhoneNumber,
-                Salary = employeeDto.Salary,
-                DepartmentId = employeeDto.DepartmentId,
-                ManagerId = employeeDto.ManagerId
-            };
 
-            _dbContext.Employees.Add(employee);
-            _dbContext.SaveChanges(); // just do it 
-            return Ok(employee.Id);
+            try
+            {
+                if (employeeDto.EndDate != null && employeeDto.EndDate < employeeDto.StartDate)
+                {
+                    return BadRequest(new Exception("End Date cannot be earlier than Start Date"));
+                }
+
+                var employee = new Employee
+                {
+                    // the Id no need here because you connected to the DB ( deualte 0)
+                    //Id = (employees.LastOrDefault()?.Id ?? 0) + 1, // To avoid the Object Refrence Error 
+                    Id = 0,
+                    FirstName = employeeDto.FirstName,
+                    LastName = employeeDto.LastName,
+                    PositionId = employeeDto.PositionId,
+                    BirthDate = employeeDto.BirthDate.Value,
+                    StartDate = employeeDto.StartDate.Value,
+                    EndDate = employeeDto.EndDate,
+                    Email = employeeDto.Email,
+                    IsActive = employeeDto.IsActive,
+                    PhoneNumber = employeeDto.PhoneNumber,
+                    Salary = employeeDto.Salary,
+                    DepartmentId = employeeDto.DepartmentId,
+                    ManagerId = employeeDto.ManagerId
+                };
+
+                _dbContext.Employees.Add(employee);
+                _dbContext.SaveChanges(); // just do it  // really importain i should understand it better
+                return Ok(employee.Id);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new Exception("An unexpected error occurred"));
+            }
+
         }
 
 
@@ -149,53 +187,77 @@ namespace HRMS.Controllers
         // [HttpPatch] // Same meaning ( Put on one proprity )
         public IActionResult Update(long id, SaveEmployeeDto employeeDto)
         {
-
-            if (id != employeeDto.Id)
+            try
             {
-                return BadRequest(new Exception("Id Mismatch"));
-            }
-            var employee = _dbContext.Employees.FirstOrDefault(f => f.Id == employeeDto.Id);
+                if (id != employeeDto.Id)
+                {
+                    return BadRequest(new Exception("Id Mismatch"));
+                }
+                var employee = _dbContext.Employees.FirstOrDefault(f => f.Id == employeeDto.Id);
 
-            if (employee == null)
+                if (employee == null)
+                {
+                    return NotFound(new Exception("Employee Dose Not Exist"));
+                }
+
+                if (employeeDto.EndDate != null && employeeDto.EndDate < employeeDto.StartDate)
+                {
+                    return BadRequest(new Exception("End Date cannot be earlier than Start Date"));
+                }
+
+                employee.FirstName = employeeDto.FirstName;
+                employee.LastName = employeeDto.LastName;
+                employee.PositionId = employeeDto.PositionId;
+                employee.BirthDate = employeeDto.BirthDate.Value;
+                employee.StartDate = employeeDto.StartDate.Value;
+                employee.EndDate = employeeDto.EndDate;
+                employee.Email = employeeDto.Email;
+                employee.IsActive = employeeDto.IsActive;
+                employee.Salary = employeeDto.Salary;
+                employee.PhoneNumber = employeeDto.PhoneNumber;
+                employee.DepartmentId = employeeDto.DepartmentId;
+                employee.ManagerId = employeeDto.ManagerId;
+
+                _dbContext.SaveChanges();
+                return Ok(employee.Id);
+            }
+            // IF is not expected
+            //catch (NullReferenceException)
+            //{
+            //    return NotFound(new Exception("Employee does not Exist"));
+            //}
+            catch (Exception ex)
             {
-                return NotFound(new Exception("Employee Dose Not Exist"));
+                return StatusCode(500, new Exception("An unexpected error occurred"));
             }
 
-            if (employeeDto.EndDate != null && employeeDto.EndDate < employeeDto.StartDate)
-            {
-                return BadRequest(new Exception("End Date cannot be earlier than Start Date"));
-            }
 
-            employee.FirstName = employeeDto.FirstName;
-            employee.LastName = employeeDto.LastName;
-            employee.Position = employeeDto.Position;
-            employee.BirthDate = employeeDto.BirthDate.Value;
-            employee.StartDate = employeeDto.StartDate.Value;
-            employee.EndDate = employeeDto.EndDate;
-            employee.Email = employeeDto.Email;
-            employee.IsActive = employeeDto.IsActive;
-            employee.Salary = employeeDto.Salary;
-            employee.PhoneNumber = employeeDto.PhoneNumber;
-            employee.DepartmentId = employeeDto.DepartmentId;
-            employee.ManagerId = employeeDto.ManagerId;
-
-            _dbContext.SaveChanges();
-            return Ok(employee.Id);
         }
 
         [HttpDelete("{id:long}")]
         public IActionResult Delete(long id)
         {
-            var employee = _dbContext.Employees.FirstOrDefault(f => f.Id == id);
 
-            if (employee == null)
+            try
             {
-                return NotFound(new Exception("Employee Dose Not Exist"));
+                var employee = _dbContext.Employees.FirstOrDefault(f => f.Id == id);
+
+                if (employee == null)
+                {
+                    return NotFound(new Exception("Employee Dose Not Exist"));
+                }
+
+                _dbContext.Employees.Remove(employee);
+                _dbContext.SaveChanges();
+                return Ok();
             }
 
-            _dbContext.Employees.Remove(employee);
-            _dbContext.SaveChanges();
-            return Ok();
+
+
+            catch (Exception ex)
+            {
+                return StatusCode(500, new Exception("An unexpected error occurred"));
+            }
         }
 
 

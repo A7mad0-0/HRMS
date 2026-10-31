@@ -2,7 +2,7 @@
 {
     public class SearchEmployeeDto
     {
-        public string? Poistion {  get; set; }
+        public long? PoistionId {  get; set; }
         public string? Name { get; set; }
         public bool? IsActive { get; set; }
 
