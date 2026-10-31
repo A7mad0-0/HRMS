@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using System.Runtime.Intrinsics.X86;
 
 namespace HRMS.DbContexts
 {
@@ -17,7 +18,7 @@ namespace HRMS.DbContexts
         // For Seeding OR For Navigations
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            
+
             base.OnModelCreating(modelBuilder);
 
             // Seeding
@@ -38,7 +39,13 @@ namespace HRMS.DbContexts
 
 
                 );
+            // Seeding PUT you can't seed the hash password BECAUSE ( he just love static values )
+            modelBuilder.Entity<User>().HasData(new User { Id = 1, Username = "Admin", HashedPassword = "$2a$11$nLXGYE0cNJU8y6x0vme6w.eUXUTF1NUDxGCc1WyzP4lAzc0kNwBhe", IsAdmin = true });
 
+            //Encryption: I have a secret key when hashing a string, but I can use the same key for encryption.
+            //Hashing: no key, and the hashed string can't be converted back to a normal string because it's completely random.
+            // EX -> $2a$11$nLXGYE0cNJU8y6x0vme6w.eUXUTF1NUDxGCc1WyzP4lAzc0kNwBhe
+            //HashedPassword = BCrypt.Net.BCrypt.HashPassword("Admin@123")
 
             /*
             modelBuilder.Entity<Employee>()
@@ -54,5 +61,7 @@ namespace HRMS.DbContexts
 
         public DbSet<Department> Departments { get; set; }
         public DbSet<Lookup> Lookups { get; set; }
+
+        public DbSet<User> Users { get; set; }
     }
 }
