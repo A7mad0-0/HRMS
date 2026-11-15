@@ -95,7 +95,7 @@ namespace HRMS.Controllers
                                ManagerId = man.Id,
                                ManagerName = emp.FirstName + " " + emp.LastName,
 
-                               UserId = emp.UserId
+                               UserId = emp.UserId // here
                            };
 
                 if(role?.ToUpper()  != "ADMIN" && role?.ToUpper() != "HR")
