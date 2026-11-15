@@ -10,9 +10,13 @@ namespace HRMS.DbContexts
     {
         public HRMSContext(DbContextOptions<HRMSContext> options) : base(options)
         {
-            // options
+            // DbContextOptions (Options) - have & need 👇🏻
             // sql provider : DB type you want to use 
-            // connection string 
+            // connection string ( it will visit the appsettings.jason file)
+
+
+            // why you but the connectin string in jason file
+            // -- because when you deploy your project you can access this file and change
         }
 
         // For Seeding OR For Navigations
@@ -40,21 +44,32 @@ namespace HRMS.DbContexts
 
                 );
             // Seeding PUT you can't seed the hash password BECAUSE ( he just love static values )
-            modelBuilder.Entity<User>().HasData(new User { Id = 1, Username = "Admin", HashedPassword = "$2a$11$nLXGYE0cNJU8y6x0vme6w.eUXUTF1NUDxGCc1WyzP4lAzc0kNwBhe", IsAdmin = true });
+            modelBuilder.Entity<User>().HasData(
+                new User { Id = 1, Username = "Admin", HashedPassword = "$2a$11$nLXGYE0cNJU8y6x0vme6w.eUXUTF1NUDxGCc1WyzP4lAzc0kNwBhe", IsAdmin = true }
+                );
 
+            // ( HASHING  VS ENCRYPTION )
             //Encryption: I have a secret key when hashing a string, but I can use the same key for encryption.
             //Hashing: no key, and the hashed string can't be converted back to a normal string because it's completely random.
             // EX -> $2a$11$nLXGYE0cNJU8y6x0vme6w.eUXUTF1NUDxGCc1WyzP4lAzc0kNwBhe
             //HashedPassword = BCrypt.Net.BCrypt.HashPassword("Admin@123")
 
-            /*
+
+
+            /* If you don't want to do navigation in employees modle
             modelBuilder.Entity<Employee>()
                 .HasOne(x => x.Department) // each employee has one department
                 .WithMany() // each department has many employees
                 .HasForeignKey(x => x.DepartmentId);
             */
 
+            modelBuilder.Entity<Employee>()
+                .HasIndex(x => x.UserId) // -> One To One Relation
+                .IsUnique();
 
+            modelBuilder.Entity<User>()
+                .HasIndex(x => x.Username) // -> One To One Relation
+                .IsUnique();
         }
         // Tables <--> DbSet
         public DbSet<Employee> Employees { get; set; } // The Name should be save as in DB ++ don't forget to give it the model

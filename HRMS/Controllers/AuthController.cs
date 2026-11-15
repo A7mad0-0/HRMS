@@ -1,7 +1,13 @@
 ﻿using HRMS.DbContexts;
 using HRMS.DTOs.Auth;
+using HRMS.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace HRMS.Controllers
 {
@@ -26,9 +32,9 @@ namespace HRMS.Controllers
             {
                 return Unauthorized(new Exception("Invalid Username Or Password")); // Why ( you got the answer)
             }
-
+            // Admin@123 ( is the password )
             // ($2a$11$nLXGYE0cNJU8y6x0vme6w.eUXUTF1NUDxGCc1WyzP4lAzc0kNwBhe) Hase  => Salt , Cost Factor
-            if (!BCrypt.Net.BCrypt.Verify(loginDto.Password , user.HashedPassword))
+            if (!BCrypt.Net.BCrypt.Verify(loginDto.Password, user.HashedPassword))
             {
                 return Unauthorized(new Exception("Invalid Username Or Password"));
             }
@@ -36,8 +42,57 @@ namespace HRMS.Controllers
 
             // Genearte Token
 
+            var token = GenerateJwtToken(user);
+            return Ok(token);
+        }
 
-            return Ok();
+        // Jwt is a type of tokens
+        // create normal method ( not entpoint -> don't see by the API (swager) ) 
+        private string GenerateJwtToken(User user)
+        {
+            // Claims <--> Info's
+            var claims = new List<Claim>();
+
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
+            claims.Add(new Claim(ClaimTypes.Name, user.Username.ToString()));
+
+            // Role =  Admin , HR , Developer .... 
+            if (user.IsAdmin)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+            }
+            else
+            {
+                // Position Employee
+                var employee = _dbContext.Employees.Include(x => x.Lookups).FirstOrDefault(x => x.UserId == user.Id);
+                claims.Add(new Claim(ClaimTypes.Role, employee.Lookups.Name)); // navigation 
+            }
+
+
+            // JSON Web Token --> (BASE64)
+            // (Header)
+            // Signing Token => Secret Key ( ختم ) SymmetricSecurityKey(ArrayByte(ASCII(string))
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("WHAFWEI#!@S!!112312WQEQW@RWQEQW432"));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            // ( PayLoad )
+            var tokenSettings = new JwtSecurityToken(
+                claims: claims,
+                signingCredentials: creds,
+                expires: DateTime.Now.AddDays(1)
+                );
+
+            // ( Signeature ) -> ( Header ) + ( PayLoad )
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var token = tokenHandler.WriteToken(tokenSettings);
+
+            // orang -> header
+            // purbale -> payload(body) ( all the claims )
+            // signature -> ++ seacreate key 
+
+            // -> try that https://www.jwt.io/
+
+            return token; // base64
         }
     }
 }

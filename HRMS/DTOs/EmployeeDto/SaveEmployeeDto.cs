@@ -17,8 +17,7 @@ namespace HRMS.DTOs.EmployeeDto
         public string? Email { get; set; } // Optinal / Nullable  (?)
 
         [Required]
-        [StringLength(100, MinimumLength = 5)]
-        //public string Position { get; set; }
+        [Range(1, long.MaxValue)]
         public long? PositionId { get; set; }
 
         [Required]//Data Annotations (Required) To Avoid Null

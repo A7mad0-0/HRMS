@@ -35,5 +35,9 @@ namespace HRMS.Models
         [ForeignKey("Lookups")]
         public long? PositionId { get; set; }
         public Lookup? Lookups { get; set; }
+
+        [ForeignKey("User")]
+        public long? UserId { get; set; }
+        public User? User { get; set; }
     }
 }

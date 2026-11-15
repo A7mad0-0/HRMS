@@ -1,14 +1,17 @@
 ﻿using HRMS.DbContexts;
 using HRMS.DTOs.EmployeeDto;
 using HRMS.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using System.Security.Claims;
 
 namespace HRMS.Controllers
 {
     //Data Annotations => Class , Methods , Properties , Parameters 
+    [Authorize] // have token
     [Route("api/[controller]")] // or [controller] or Employees -> api /Employees ( ways how get to the class )
     [ApiController] // this telling the .NET its not normal class it's api controller 
     public class EmployeesController : ControllerBase
@@ -20,7 +23,7 @@ namespace HRMS.Controllers
         // D : Delete
 
         // dependency injection -> ready to use objects
-        // use (readonly) rather than (const)
+        // use (readonly) rather than (const) && there is why (readonly)
         private readonly HRMSContext _dbContext; // = new HRMSContext();
 
         // we get the ready object from the constructor and but it in our _dbContext 
@@ -53,16 +56,23 @@ namespace HRMS.Controllers
         };
         */
 
-
+        // IEnumerable vs IQueryable ( is importan for data Filtering)
+        // IEnumerable -> The data is inside the .NET
         // IQueryable -> The LNQ will be handled by the Entity Framework and put inside the database.
         // database first vs code first approach
+        //[Authorize(Roles = "HR,Admin")] // have token
         [HttpGet] // No Way Have [FromBody]
 
         public IActionResult GetByCriteria([FromQuery] SearchEmployeeDto searchEmployeeDto) // (?) i will filtter by position if you want
         {
             try
             {
-                var data = from emp in _dbContext.Employees//.ToList() // don't do that 
+                // using Object With Method to ( Extract From Token )
+                var role = User.FindFirst(ClaimTypes.Role)?.Value;
+                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                //why don't use .ToList() -> it will take the data from DB and make a List in .NET
+                var data = from emp in _dbContext.Employees//.ToList() -> switch to IEnumerable
                            from dep in _dbContext.Departments.Where(x => x.Id == emp.DepartmentId).DefaultIfEmpty() // inner join + DefaultIfEmpty() -> left join
                            from man in _dbContext.Employees.Where(x => x.Id == emp.ManagerId).DefaultIfEmpty()
                            from lookup in _dbContext.Lookups.Where(x => x.Id == emp.PositionId).DefaultIfEmpty()
@@ -83,8 +93,15 @@ namespace HRMS.Controllers
                                DepartmentId = emp.DepartmentId,
                                DepartmentName = dep.Name,
                                ManagerId = man.Id,
-                               ManagerName = emp.FirstName + " " + emp.LastName
+                               ManagerName = emp.FirstName + " " + emp.LastName,
+
+                               UserId = emp.UserId
                            };
+
+                if(role?.ToUpper()  != "ADMIN" && role?.ToUpper() != "HR")
+                {
+                    data = data.Where(x => x.UserId == long.Parse(userId));
+                }
 
                 return Ok(data);
             }
@@ -135,11 +152,12 @@ namespace HRMS.Controllers
             }
 
         }
-
+        // -> whys to navigations
         // Eager Loading => Include(x => x.Department)
-        // Projection => Select 
+        // Projection => Select With Navigations
         // Layze Loding 
 
+        [Authorize(Roles = "HR,Admin")] // have token
         [HttpPost] // To Add
 
         public IActionResult Create([FromQuery] long employeeId, [FromBody] SaveEmployeeDto employeeDto)
@@ -151,6 +169,22 @@ namespace HRMS.Controllers
                 {
                     return BadRequest(new Exception("End Date cannot be earlier than Start Date"));
                 }
+
+                var user = new User()
+                {
+                    Id = 0,
+                    Username = $"{employeeDto.FirstName}_{employeeDto.LastName}_HRMS",
+                    HashedPassword = BCrypt.Net.BCrypt.HashPassword($"{employeeDto.FirstName}@123"),
+                    IsAdmin = false
+                };
+
+                var existUser = _dbContext.Users.Any(x => x.Username.ToUpper() == user.Username.ToUpper());
+                if (existUser)
+                {
+                    return BadRequest(new Exception("Cannot Add Employee : Username Already Exist"));
+                }
+                _dbContext.Users.Add(user);
+
 
                 var employee = new Employee
                 {
@@ -168,11 +202,14 @@ namespace HRMS.Controllers
                     PhoneNumber = employeeDto.PhoneNumber,
                     Salary = employeeDto.Salary,
                     DepartmentId = employeeDto.DepartmentId,
-                    ManagerId = employeeDto.ManagerId
+                    ManagerId = employeeDto.ManagerId,
+
+                    //UserId = user.Id  // no need ❌
+                    User = user // Navigation ( link User with Employee )
                 };
 
                 _dbContext.Employees.Add(employee);
-                _dbContext.SaveChanges(); // just do it  // really importain i should understand it better
+                _dbContext.SaveChanges(); // just do it  // really importain i should understand it better // i have to be done one time
                 return Ok(employee.Id);
             }
             catch (Exception ex)
@@ -182,7 +219,7 @@ namespace HRMS.Controllers
 
         }
 
-
+        [Authorize(Roles = "HR,Admin")] // have token
         [HttpPut("{id:long}")] // To Update
         // [HttpPatch] // Same meaning ( Put on one proprity )
         public IActionResult Update(long id, SaveEmployeeDto employeeDto)
@@ -233,7 +270,7 @@ namespace HRMS.Controllers
 
 
         }
-
+        [Authorize(Roles = "HR,Admin")] // have token
         [HttpDelete("{id:long}")]
         public IActionResult Delete(long id)
         {
