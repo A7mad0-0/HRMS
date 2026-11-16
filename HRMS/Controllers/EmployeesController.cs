@@ -85,7 +85,7 @@ namespace HRMS.Controllers
                                Id = emp.Id,
                                FullName = emp.FirstName + " " + emp.LastName,
                                PositionId = emp.PositionId,
-                               PositionName = lookup.Name,
+                               PositionName = lookup.Name, // Nav ?
                                BirthDate = emp.BirthDate,
                                StartDate = emp.StartDate,
                                EndDate = emp.EndDate,
@@ -121,7 +121,7 @@ namespace HRMS.Controllers
             try
             {
                 // you can use include here
-                var data = _dbContext.Employees.Select(x => new EmployeeDto
+                var data = _dbContext.Employees.Select(x => new EmployeeDto //This is called Projection.
                 {
                     Id = x.Id,
                     FullName = x.FirstName + " " + x.LastName,

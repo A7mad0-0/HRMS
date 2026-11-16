@@ -193,6 +193,34 @@ namespace HRMS.Migrations
                             MajorCode = 1,
                             MinorCode = 3,
                             Name = "Techincal"
+                        },
+                        new
+                        {
+                            Id = 9L,
+                            MajorCode = 2,
+                            MinorCode = 0,
+                            Name = "Vacation Types"
+                        },
+                        new
+                        {
+                            Id = 10L,
+                            MajorCode = 2,
+                            MinorCode = 1,
+                            Name = "Annual Vacation"
+                        },
+                        new
+                        {
+                            Id = 11L,
+                            MajorCode = 2,
+                            MinorCode = 2,
+                            Name = "Sick Vacation"
+                        },
+                        new
+                        {
+                            Id = 12L,
+                            MajorCode = 2,
+                            MinorCode = 3,
+                            Name = "Unpaid Vacation"
                         });
                 });
 
@@ -233,6 +261,72 @@ namespace HRMS.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HRMS.Models.Vacation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("EmployeeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("TypeId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("Vacations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            CreationDate = new DateTime(2026, 11, 16, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            EmployeeId = 1L,
+                            EndDate = new DateTime(2026, 12, 17, 23, 59, 59, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            TypeId = 10L
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            CreationDate = new DateTime(2026, 11, 16, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            EmployeeId = 2L,
+                            EndDate = new DateTime(2027, 1, 7, 23, 59, 59, 0, DateTimeKind.Unspecified),
+                            Notes = "Medical leave",
+                            StartDate = new DateTime(2027, 1, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            TypeId = 11L
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            CreationDate = new DateTime(2026, 11, 16, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            EmployeeId = 2L,
+                            EndDate = new DateTime(2027, 2, 5, 23, 59, 59, 0, DateTimeKind.Unspecified),
+                            Notes = "Personal reasons",
+                            StartDate = new DateTime(2027, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            TypeId = 12L
+                        });
+                });
+
             modelBuilder.Entity("HRMS.Models.Employee", b =>
                 {
                     b.HasOne("HRMS.Models.Department", "Department")
@@ -258,6 +352,21 @@ namespace HRMS.Migrations
                     b.Navigation("Manager");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HRMS.Models.Vacation", b =>
+                {
+                    b.HasOne("HRMS.Models.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("HRMS.Models.Lookup", "Lookups")
+                        .WithMany()
+                        .HasForeignKey("TypeId");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Lookups");
                 });
 #pragma warning restore 612, 618
         }

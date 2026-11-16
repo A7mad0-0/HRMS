@@ -41,14 +41,49 @@ namespace HRMS.DbContexts
                 new Lookup { Id = 7, MajorCode = 1, MinorCode = 2, Name = "Adminstrative" },
                 new Lookup { Id = 8, MajorCode = 1, MinorCode = 3, Name = "Techincal" },
 
-                new Lookup { Id = 9 , MajorCode = 2 , MinorCode = 0 , Name = "Vacation Types"},
-                new Lookup { Id = 10 , MajorCode = 2 , MinorCode = 1 , Name = "Annual Vacation"},
-                new Lookup { Id = 11, MajorCode = 2 , MinorCode =  2, Name = "Sick Vacation"},
-                new Lookup { Id = 12, MajorCode = 2 , MinorCode = 3 , Name = "Unpaid Vacation"}
-
-
-
+                new Lookup { Id = 9, MajorCode = 2, MinorCode = 0, Name = "Vacation Types" },
+                new Lookup { Id = 10, MajorCode = 2, MinorCode = 1, Name = "Annual Vacation" },
+                new Lookup { Id = 11, MajorCode = 2, MinorCode = 2, Name = "Sick Vacation" },
+                new Lookup { Id = 12, MajorCode = 2, MinorCode = 3, Name = "Unpaid Vacation" }
                 );
+
+
+            modelBuilder.Entity<Vacation>().HasData(
+                // Annual Vacation
+                new Vacation
+                {
+                    Id = 1,
+                    EmployeeId = 1,
+                    CreationDate = new DateTime(2026, 11, 16, 10, 0, 0),
+                    StartDate = new DateTime(2026, 12, 10, 0, 0, 0),
+                    EndDate = new DateTime(2026, 12, 17, 23, 59, 59),
+                    TypeId = 10,
+                    Notes = null
+                },
+                // Sick Vacation
+                new Vacation
+                {
+                    Id = 2,
+                    EmployeeId = 2,
+                    CreationDate = new DateTime(2026, 11, 16, 11, 0, 0),
+                    StartDate = new DateTime(2027, 1, 5, 0, 0, 0),
+                    EndDate = new DateTime(2027, 1, 7, 23, 59, 59),
+                    TypeId = 11,
+                    Notes = "Medical leave"
+                },
+                // Unpaid Vacation
+                new Vacation
+                {
+                    Id = 3,
+                    EmployeeId = 2,
+                    CreationDate = new DateTime(2026, 11, 16, 12, 0, 0),
+                    StartDate = new DateTime(2027, 2, 1, 0, 0, 0),
+                    EndDate = new DateTime(2027, 2, 5, 23, 59, 59),
+                    TypeId = 12,
+                    Notes = "Personal reasons"
+                }
+                );
+
             // Seeding PUT you can't seed the hash password BECAUSE ( he just love static values )
             modelBuilder.Entity<User>().HasData(
                 new User { Id = 1, Username = "Admin", HashedPassword = "$2a$11$nLXGYE0cNJU8y6x0vme6w.eUXUTF1NUDxGCc1WyzP4lAzc0kNwBhe", IsAdmin = true }
