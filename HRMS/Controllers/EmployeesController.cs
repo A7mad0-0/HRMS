@@ -160,7 +160,7 @@ namespace HRMS.Controllers
         [Authorize(Roles = "HR,Admin")] // have token
         [HttpPost] // To Add
 
-        public IActionResult Create([FromQuery] long employeeId, [FromBody] SaveEmployeeDto employeeDto)
+        public IActionResult Create([FromBody] SaveEmployeeDto employeeDto)
         {
 
             try
@@ -183,7 +183,7 @@ namespace HRMS.Controllers
                 {
                     return BadRequest(new Exception("Cannot Add Employee : Username Already Exist"));
                 }
-                _dbContext.Users.Add(user);
+                _dbContext.Users.Add(user); // adding the use before the employee ( the id will fill aotu because of Navigation )
 
 
                 var employee = new Employee
@@ -194,8 +194,8 @@ namespace HRMS.Controllers
                     FirstName = employeeDto.FirstName,
                     LastName = employeeDto.LastName,
                     PositionId = employeeDto.PositionId,
-                    BirthDate = employeeDto.BirthDate.Value,
-                    StartDate = employeeDto.StartDate.Value,
+                    BirthDate = employeeDto.BirthDate.Value, //.Value can throw an exception when the property is null.
+                    StartDate = employeeDto.StartDate.Value, //.Value can throw an exception when the property is null.
                     EndDate = employeeDto.EndDate,
                     Email = employeeDto.Email,
                     IsActive = employeeDto.IsActive,
@@ -222,15 +222,21 @@ namespace HRMS.Controllers
         [Authorize(Roles = "HR,Admin")] // have token
         [HttpPut("{id:long}")] // To Update
         // [HttpPatch] // Same meaning ( Put on one proprity )
-        public IActionResult Update(long id, SaveEmployeeDto employeeDto)
+        public IActionResult Update([FromRoute] long id, [FromBody] SaveEmployeeDto employeeDto)
         {
             try
             {
-                if (id != employeeDto.Id)
+                if (id != employeeDto.Id) //This ensures that the ID in the URL matches the ID in the request body.
                 {
                     return BadRequest(new Exception("Id Mismatch"));
                 }
+
+
+                //Why don't we use -> _dbContext.Employees.Update(employeeDto)? 👇🏻
                 var employee = _dbContext.Employees.FirstOrDefault(f => f.Id == employeeDto.Id);
+                //EF Core detects the changes and generates the appropriate SQL UPDATE statement.
+
+
 
                 if (employee == null)
                 {

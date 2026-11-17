@@ -20,8 +20,12 @@ namespace HRMS.DTOs.EmployeeDto
         [Range(1, long.MaxValue)]
         public long? PositionId { get; set; }
 
-        [Required]//Data Annotations (Required) To Avoid Null
-        public DateTime? BirthDate { get; set; } // we but ? to make the default value = null 
+        [Required]
+        public DateTime? BirthDate { get; set; }
+        // ? -> to avoid defalut value if you don't enter
+        // [Required] -> to avoid null value if you have only ?
+        // ? + [Required] you have to but valid ( BirthDate)
+
 
         [Required]
         public string PhoneNumber { get; set; }
