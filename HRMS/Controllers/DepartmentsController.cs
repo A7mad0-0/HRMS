@@ -1,6 +1,7 @@
 ﻿using HRMS.DbContexts;
 using HRMS.DTOs.DepartmentDto;
 using HRMS.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,6 +9,7 @@ namespace HRMS.Controllers
 {
     [Route("api/Departments")]
     [ApiController]
+    [Authorize]
     public class DepartmentsController : ControllerBase
     {
 
@@ -27,7 +29,7 @@ namespace HRMS.Controllers
         */
 
         // IEnumerable -> the data inside the .NET
-        [HttpGet]
+        [HttpGet] // Add lookups , try 
         public IActionResult GetByCriteria([FromQuery] SearchDepartmentDto SearchDepartmentDto)
         {
             var info = from dep in _dbContext.Departments
@@ -66,8 +68,8 @@ namespace HRMS.Controllers
             return Ok(info);
         }
 
-
-        [HttpPost]
+        // roles 
+        [HttpPost] // ("Create") ?
 
         public IActionResult Create([FromBody] SaveDepartmentDto SaveDepartment)
         {
@@ -104,7 +106,7 @@ namespace HRMS.Controllers
             reDep.Description = saveDepartment.Description;
             reDep.FloorNumber = saveDepartment.FloorNumber.Value;
 
-
+           
             _dbContext.SaveChanges();
             return Ok(reDep.Id);
         }

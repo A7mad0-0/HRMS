@@ -41,7 +41,6 @@ namespace HRMS.Controllers
 
 
             // Genearte Token
-
             var token = GenerateJwtToken(user);
             return Ok(token);
         }
