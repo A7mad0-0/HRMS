@@ -1,129 +1,31 @@
-<div class="header">
-  <h2>Select And Submit To Join One Of Our Courses</h2>
-  <div class="account">
-    <span class="email"> AhmadShm@gmail.com </span>
-
-    <span class="switch-account"
-      ><a href="https://www.google.com/account/about/?hl=en-US" target="_blank"
-        >Switch Account</a
-      ></span
-    >
-    <span class="icon">
-      <i class="fa-solid fa-cloud-arrow-up"></i>
-    </span>
-  </div>
-
-  <p class="contact-info">
-    The name, email address and photo associated with your Google Account will be recorded when you
-    upload files and submit this form
-  </p>
-  <p class="warning">* Indicates required question</p>
-</div>
-<form [formGroup]="form">
-  <div class="question">
-    <div class="title">
-      <label for="email-1">Email <span class="required-icon"> * </span></label>
-    </div>
-    <div class="input-field">
-      <input
-        id="email-1"
-        type="email"
-        formControlName="email"
-        [class.red-border]="form.get('email')?.invalid && form.get('email')?.touched"
-        placeholder="Your Email Address"
-      />
-    </div>
-  </div>
-  <div class="question">
-    <div class="title">
-      <label for="name-1">Name <span class="required-icon"> * </span></label>
-    </div>
-    <div class="input-field">
-      <input
-        id="name-1"
-        type="text"
-        formControlName="name"
-        [class.red-border]="form.get('name')?.invalid && form.get('name')?.touched"
-        placeholder="Your Full Name"
-      />
-    </div>
-  </div>
-  <div class="question">
-    <div class="title">
-      <label for="phone-1"> Phone Number<span class="required-icon"> * </span></label>
-    </div>
-    <div class="input-field">
-      <input
-        id="phone-1"
-        type="text"
-        formControlName="phone"
-        [class.red-border]="form.get('phone')?.invalid && form.get('phone')?.touched"
-        placeholder="Your Phone Number"
-      />
-    </div>
-  </div>
-  <div class="question">
-    <div class="title">
-      <label for="age-1"> Age <span class="required-icon"> * </span></label>
-    </div>
-    <div class="input-field">
-      <input
-        id="age-1"
-        type="number"
-        formControlName="age"
-        [class.red-border]="form.get('age')?.invalid && form.get('age')?.touched"
-        placeholder="Your Age"
-      />
-    </div>
-  </div>
-  <div class="question">
-    <div class="title">
-      <label for="course-1"> Course <span class="required-icon"> * </span></label>
-    </div>
-    <div class="input-field">
-      <select
-        id="course-1"
-        formControlName="courseId"
-        [class.red-border]="form.get('courseId')?.invalid && form.get('courseId')?.touched"
-      >
-        @for (course of courses; track course.id) {
-          <option [value]="course.id">{{ course.name }}</option>
-        }
-      </select>
-    </div>
-  </div>
-
-  <div class="actions">
-    <!-- (type) will point at <form></form> -->
+<nav class="navbar navbar-expand-lg bg-body-tertiary mb-2" data-bs-theme="dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">HRMS</a>
     <button
-      class="action-btn submit-btn"
+      class="navbar-toggler"
       type="button"
-      [disabled]="form.invalid"
-      (click)="submit()"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
     >
-      Submit
+      <span class="navbar-toggler-icon"></span>
     </button>
-    <button class="action-btn reset-btn" type="button" (click)="resetForm()">Clear Form</button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link active" aria-current="page" href="#">Employees</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" aria-current="page" href="#">Departments</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" aria-current="page" href="#">Vacancies</a>
+        </li>
+      </ul>
+    </div>
   </div>
-</form>
+</nav>
 
-<!-- <p class="title">
-  {{ form.valid }}
-</p> -->
-<div class="footer">
-  <p class="copy-right">
-    This form was created inside Princess Sumana University for Technology. Does this form look
-    suspicious? <a href="/">report</a>
-  </p>
-  <p class="logo">Google Form</p>
-
-  <!-- Pipes (can be custom) and (don't affect the value)
-  <p class="title">
-    {{ price | currency }}
-  </p>
-
-  <p class="title">
-    {{ data | date: 'dd/MM/yyyy' }}
-  </p>
-   -->
-</div>
+<app-employees></app-employees>
