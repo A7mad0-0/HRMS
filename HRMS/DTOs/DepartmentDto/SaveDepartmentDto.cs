@@ -15,6 +15,8 @@ namespace HRMS.DTOs.DepartmentDto
         [Required]
         [Range(0, 10)]
         public int? FloorNumber { get; set; }
+
+        public long? TypeId { get; set; }
        
     }
 }

@@ -29,14 +29,16 @@ namespace HRMS.Controllers
     */
 
     // IEnumerable -> the data inside the .NET
-    [HttpGet] // Add lookups , try 
+    [HttpGet]
     public IActionResult GetByCriteria([FromQuery] SearchDepartmentDto SearchDepartmentDto)
     {
       try
       {
         var info = from dep in _dbContext.Departments
+                   from lookup in _dbContext.Lookups.Where(x => x.Id == dep.TypeId).DefaultIfEmpty() // left join
                    where (SearchDepartmentDto.Name == null || dep.Name.ToUpper().Contains(SearchDepartmentDto.Name.ToUpper())) &&
-                         (SearchDepartmentDto.FloorNumber == null || dep.FloorNumber == SearchDepartmentDto.FloorNumber)
+                         (SearchDepartmentDto.FloorNumber == null || dep.FloorNumber == SearchDepartmentDto.FloorNumber) &&
+                         (SearchDepartmentDto.TypeId == null || dep.TypeId == SearchDepartmentDto.TypeId)
                    orderby dep.Id ascending
                    select new DepartmentDto
                    {
@@ -44,6 +46,8 @@ namespace HRMS.Controllers
                      Name = dep.Name,
                      Description = dep.Description,
                      FloorNumber = dep.FloorNumber,
+                     TypeId = dep.TypeId,
+                     TypeName = lookup.Name,
 
                    };
 
@@ -71,6 +75,8 @@ namespace HRMS.Controllers
           Name = x.Name,
           Description = x.Description,
           FloorNumber = x.FloorNumber,
+          TypeId = x.TypeId,
+          TypeName = x.Lookups.Name, // Navigation
 
         }).FirstOrDefault(x => x.Id == id);
 
@@ -100,6 +106,7 @@ namespace HRMS.Controllers
           Name = SaveDepartment.Name,
           Description = SaveDepartment.Description,
           FloorNumber = SaveDepartment.FloorNumber.Value,
+          TypeId = SaveDepartment.TypeId,
 
         };
         _dbContext.Departments.Add(newDep);
@@ -133,6 +140,7 @@ namespace HRMS.Controllers
         reDep.Name = saveDepartment.Name;
         reDep.Description = saveDepartment.Description;
         reDep.FloorNumber = saveDepartment.FloorNumber.Value;
+        reDep.TypeId = saveDepartment.TypeId;
 
 
         _dbContext.SaveChanges();

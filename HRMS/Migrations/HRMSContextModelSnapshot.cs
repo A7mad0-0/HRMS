@@ -41,7 +41,12 @@ namespace HRMS.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<long?>("TypeId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TypeId");
 
                     b.ToTable("Departments");
                 });
@@ -325,6 +330,15 @@ namespace HRMS.Migrations
                             StartDate = new DateTime(2027, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             TypeId = 12L
                         });
+                });
+
+            modelBuilder.Entity("HRMS.Models.Department", b =>
+                {
+                    b.HasOne("HRMS.Models.Lookup", "Lookups")
+                        .WithMany()
+                        .HasForeignKey("TypeId");
+
+                    b.Navigation("Lookups");
                 });
 
             modelBuilder.Entity("HRMS.Models.Employee", b =>
