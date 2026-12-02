@@ -1,4 +1,4 @@
-﻿namespace HRMS.DTOs.EmployeeDto
+namespace HRMS.DTOs.EmployeeDto
 {
     // DTO : Data Transfer Object
 
