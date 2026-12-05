@@ -11,7 +11,7 @@ using System.Security.Claims;
 namespace HRMS.Controllers
 {
   //Data Annotations => Class , Methods , Properties , Parameters 
-  [Authorize] // have token
+  //[Authorize] // have token
   [Route("api/[controller]")] // or [controller] or Employees -> api /Employees ( ways how get to the class )
   [ApiController] // this telling the .NET its not normal class it's api controller 
   public class EmployeesController : ControllerBase
@@ -95,13 +95,18 @@ namespace HRMS.Controllers
                      ManagerId = man.Id,
                      ManagerName = emp.FirstName + " " + emp.LastName,
 
-                     UserId = emp.UserId // here
+                     UserId = emp.UserId, // here
+
+                     // for the front-end
+                     PhoneNumber = emp.PhoneNumber,
+                     IsActive = emp.IsActive,
+                     Email = emp.Email
                    };
 
-        if (role?.ToUpper() != "ADMIN" && role?.ToUpper() != "HR")
-        {
-          data = data.Where(x => x.UserId == long.Parse(userId));
-        }
+        //if (role?.ToUpper() != "ADMIN" && role?.ToUpper() != "HR")
+        //{
+        //  data = data.Where(x => x.UserId == long.Parse(userId));
+        //}
 
         return Ok(data);
       }
@@ -157,7 +162,7 @@ namespace HRMS.Controllers
     // Projection => Select With Navigations
     // Layze Loding 
 
-    [Authorize(Roles = "HR,Admin")] // have token
+    //[Authorize(Roles = "HR,Admin")] // have token
     [HttpPost] // To Add
 
     public IActionResult Create([FromBody] SaveEmployeeDto employeeDto)
@@ -219,7 +224,7 @@ namespace HRMS.Controllers
 
     }
 
-    [Authorize(Roles = "HR,Admin")] // have token
+    //[Authorize(Roles = "HR,Admin")] // have token
     [HttpPut("{id:long}")] // To Update
                            // [HttpPatch] // Same meaning ( Put on one proprity )
     public IActionResult Update([FromRoute] long id, [FromBody] SaveEmployeeDto employeeDto)
@@ -276,7 +281,7 @@ namespace HRMS.Controllers
 
 
     }
-    [Authorize(Roles = "HR,Admin")] // have token
+    //[Authorize(Roles = "HR,Admin")] // have token
     [HttpDelete("{id:long}")]
     public IActionResult Delete(long id)
     {
