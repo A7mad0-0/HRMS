@@ -3,9 +3,16 @@ import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common'; // Import class DatePipe for formatting dates
 import { NgxPaginationModule } from 'ngx-pagination';
+import { ConfirmationDialogComponent } from '../../shared-components/confirmation-dialog/confirmation-dialog.component';
 @Component({
   //component , pipe , directive , service , module
-  imports: [CommonModule, ReactiveFormsModule, NgxPaginationModule, NgxPaginationModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    NgxPaginationModule,
+    NgxPaginationModule,
+    ConfirmationDialogComponent,
+  ],
   providers: [DatePipe], // Add DatePipe to the providers array (dependency injection)
   selector: 'app-employees',
   styleUrl: './employees.component.css',
@@ -13,6 +20,13 @@ import { NgxPaginationModule } from 'ngx-pagination';
 })
 export class EmployeesComponent {
   @ViewChild('closeBtn') closeBtn: ElementRef | undefined;
+
+  // show confirmation dialog
+  showConfirmationDialog: boolean = false;
+  employeeIdToBeDeleted: number | null = null;
+
+  deleteDialogTitle: string = 'Employee Delete Confirmation';
+  deleteDialogBody: string = 'Are you sure you want to delete this employee !?';
 
   //paginationConfig configure
   paginationConfig = {
@@ -342,15 +356,28 @@ export class EmployeesComponent {
     }
   }
 
-  removeEmployee(id: number) {
+  removeEmployee() {
     // Way Number 1: Remove employee from the array (mutate the original array)
     //this.employees = this.employees.filter((e) => e.id !== id); // remove employee from filter array (filter method will return new array without the employee with the given id)
 
     // Way Number 2: splice method to remove employee from the array (mutate the original array)
-    let index = this.employees.findIndex((e) => e.id === id);
+    let index = this.employees.findIndex((e) => e.id === this.employeeIdToBeDeleted); // from displayconfirmDialog()
     if (index !== -1) {
       this.employees.splice(index, 1); // remove employee from the array (mutate the original array) // the num 1 to to jump 1 index
     }
+  }
+
+  displayConfirmDialog(id: number) {
+    this.employeeIdToBeDeleted = id;
+    this.showConfirmationDialog = true;
+  }
+  // (isConfirmed) parameter should be boolean
+  confirmEmployeeDelete(isConfirmed: boolean) {
+    if (isConfirmed) {
+      this.removeEmployee();
+    }
+    this.employeeIdToBeDeleted = null; // return null
+    this.showConfirmationDialog = false; // remove the dialog
   }
 
   changePage(page: number) {
