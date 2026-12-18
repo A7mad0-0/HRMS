@@ -1,5 +1,6 @@
 using HRMS.DbContexts;
 using HRMS.DTOs.DepartmentDto;
+using HRMS.DTOs.Shared;
 using HRMS.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -174,6 +175,27 @@ namespace HRMS.Controllers
         return StatusCode(500, new Exception("An unexpected error occurred"));
       }
     }
+
+
+    [HttpGet("list")]
+    public IActionResult List()
+    {
+      try
+      {
+        var data = _dbContext.Departments.Select(x => new ListDto
+        {
+          Id = x.Id,
+          Name = x.Name
+        });
+        return Ok(data);
+      }
+      catch
+      {
+        return StatusCode(500, new Exception("An unexpected error occurred"));
+      }
+    }
   }
+
+
 }
 

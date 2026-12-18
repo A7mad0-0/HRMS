@@ -4,7 +4,7 @@ export interface Employee {
   firstName: string;
   lastName: string;
   positionId: number;
-  positionName: string;
+  positionName?: string;
   birthDate: Date;
   startDate: Date;
   endDate?: Date;
