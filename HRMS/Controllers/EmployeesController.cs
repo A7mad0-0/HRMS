@@ -78,7 +78,7 @@ namespace HRMS.Controllers
                    from dep in _dbContext.Departments.Where(x => x.Id == emp.DepartmentId).DefaultIfEmpty() // inner join + DefaultIfEmpty() -> left join
                    from man in _dbContext.Employees.Where(x => x.Id == emp.ManagerId).DefaultIfEmpty()
                    from lookup in _dbContext.Lookups.Where(x => x.Id == emp.PositionId).DefaultIfEmpty()
-                   where (searchEmployeeDto.PoistionId == null || emp.PositionId == searchEmployeeDto.PoistionId) &&
+                   where (searchEmployeeDto.PositionId == null || emp.PositionId == searchEmployeeDto.PositionId) &&
                          (searchEmployeeDto.Name == null || emp.FirstName.ToUpper().Contains(searchEmployeeDto.Name.ToUpper())) &&
                          (searchEmployeeDto.IsActive == null || emp.IsActive == searchEmployeeDto.IsActive)
                    orderby emp.Id descending
@@ -134,6 +134,8 @@ namespace HRMS.Controllers
         {
           Id = x.Id,
           FullName = x.FirstName + " " + x.LastName,
+          FirstName = x.FirstName,
+          LastName = x.LastName,
           PositionId = x.PositionId,
           PositionName = x.Lookups.Name, // Navigation 
           BirthDate = x.BirthDate,
@@ -143,7 +145,10 @@ namespace HRMS.Controllers
           DepartmentId = x.DepartmentId,
           DepartmentName = x.Department.Name, // same as include ( but diract not all of them)
           ManagerId = x.ManagerId,
-          ManagerName = x.Manager.FirstName + " " + x.Manager.LastName
+          ManagerName = x.Manager.FirstName + " " + x.Manager.LastName,
+          IsActive = x.IsActive,
+          PhoneNumber = x.PhoneNumber,
+          Email = x.Email
         }).FirstOrDefault(x => x.Id == id);
 
         //                              take alse the navigation 

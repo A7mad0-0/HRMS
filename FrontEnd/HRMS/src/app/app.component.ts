@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { EmployeesComponent } from './components/employees/employees.component';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; // these three 3️⃣
 @Component({
   // component , directives , module , pipe
-  imports: [EmployeesComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive], // 👈🏻
   selector: 'app-root',
   styleUrl: './app.component.css',
   templateUrl: './app.component.html',
