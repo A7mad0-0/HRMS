@@ -1,5 +1,6 @@
 using HRMS.DbContexts;
 using HRMS.DTOs.Auth;
+using HRMS.Migrations;
 using HRMS.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -41,14 +42,16 @@ namespace HRMS.Controllers
 
 
             // Genearte Token
-            var token = GenerateJwtToken(user);
+            var token = GenerateJwtToken(user); // return the token as string (witch is wrong) should be inside object
             return Ok(token);
         }
 
         // Jwt is a type of tokens
         // create normal method ( not entpoint -> don't see by the API (swager) ) 
-        private string GenerateJwtToken(User user)
+        private TokenDto GenerateJwtToken(User user)
         {
+
+            string role;
             // Claims <--> Info's
             var claims = new List<Claim>();
 
@@ -59,12 +62,14 @@ namespace HRMS.Controllers
             if (user.IsAdmin)
             {
                 claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+                role = "Admin";
             }
             else
             {
                 // Position Employee
                 var employee = _dbContext.Employees.Include(x => x.Lookups).FirstOrDefault(x => x.UserId == user.Id);
-                claims.Add(new Claim(ClaimTypes.Role, employee.Lookups.Name)); // navigation 
+                claims.Add(new Claim(ClaimTypes.Role, employee.Lookups.Name)); // navigation
+                role = employee.Lookups.Name;
             }
 
 
@@ -91,7 +96,7 @@ namespace HRMS.Controllers
 
             // -> try that https://www.jwt.io/
 
-            return token; // base64
+            return new TokenDto { Token = token , Role = role}; // base64
         }
     }
 }

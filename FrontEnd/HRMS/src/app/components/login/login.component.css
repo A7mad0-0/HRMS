@@ -1,0 +1,21 @@
+.main {
+  background-color: darkgray;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.form {
+  background-color: aliceblue;
+  margin: 0 30%;
+  height: 70vh;
+  border-radius: 13px;
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin: 2rem 0;
+}

@@ -40,9 +40,18 @@ export class EmployeesComponent {
   ) {
     // Inject DatePipe from constructor (object of DatePipe class)
     // used in loadEmployeeForm method to format the date to yyyy-mm-dd format
+    // this.loadPositionList();
+    // this.loadEmployees();
+  }
+  ngOnInit() {
     this.loadPositionList();
     this.loadEmployees();
+    this.checkRole();
   }
+  // ngOnDestroy() {
+  //   // when you use other component the (things run the back you can't see it will be end)
+
+  // }
   @ViewChild('closeBtn') closeBtn: ElementRef | undefined;
 
   // show confirmation dialog
@@ -58,6 +67,8 @@ export class EmployeesComponent {
     currentPage: 1, // current page number (changeable by user)
     totalItems: 0, // total number of items in the list
   };
+
+  actionButtonsDisabled: boolean = false;
 
   // define the columns for the employees table (array of strings)
   employeesTableColumns: string[] = [
@@ -106,6 +117,13 @@ export class EmployeesComponent {
     { value: false, name: 'Inactive' },
   ];
 
+  checkRole() {
+    let role = localStorage.getItem('role');
+
+    if (role?.toUpperCase() !== 'ADMIN' && role?.toUpperCase() !== 'HR') {
+      this.actionButtonsDisabled = true;
+    }
+  }
   loadSaveDialog(empId?: number) {
     this.resetForm();
     this.loadManagersList(empId);
@@ -354,6 +372,12 @@ export class EmployeesComponent {
   displayConfirmDialog(id: number) {
     this.employeeIdToBeDeleted = id;
     this.showConfirmationDialog = true;
+
+    setTimeout(() => {
+      this.deleteDialogTitle = 'Change After 5 Seconds';
+
+      this._cdr.detectChanges();
+    }, 10000);
   }
   // (isConfirmed) parameter should be boolean
   confirmEmployeeDelete(isConfirmed: boolean) {

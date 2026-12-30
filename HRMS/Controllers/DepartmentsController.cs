@@ -10,7 +10,7 @@ namespace HRMS.Controllers
 {
   [Route("api/Departments")]
   [ApiController]
-  //[Authorize]
+  [Authorize]
   public class DepartmentsController : ControllerBase
   {
 

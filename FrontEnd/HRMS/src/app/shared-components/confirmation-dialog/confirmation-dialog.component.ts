@@ -10,6 +10,14 @@ export class ConfirmationDialogComponent {
   @Input() title: string = ''; // not valuable because you use decorator
   @Input() body: string = '';
 
+  // constructor() {
+
+  // }
+  ngOnInit() {
+    // guarantee the data will be inti (better than the contracture when calling the component)
+  }
+  ngOnChanges(changes: any) {}
+
   @Output() confirm = new EventEmitter<boolean>(); // <> what will (send + receive) with EventEmitter
 
   confirmDelete(isConfirmed: boolean) {
